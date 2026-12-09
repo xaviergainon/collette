@@ -1,0 +1,57 @@
+services:
+  llama:
+    image: ghcr.io/ggml-org/llama.cpp:server-vulkan
+    container_name: llama-vulkan
+    restart: unless-stopped
+    devices:
+      - /dev/dri:/dev/dri
+    group_add:
+      - "28"
+      - "107"
+    environment:
+      GGML_VK_VISIBLE_DEVICES: "1"
+    volumes:
+      - /DATA/llm/models:/models:ro
+    command:
+      - --model
+      - /models/Qwen3-30B-A3B-Instruct-2507-Q4_K_M.gguf
+      - --alias
+      - local
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8080"
+      - --ctx-size
+      - "32768"
+      - --parallel
+      - "1"
+      - --threads
+      - "16"
+      - --threads-batch
+      - "16"
+      - --n-gpu-layers
+      - "99"
+      - --n-cpu-moe
+      - "24"
+      - --fit
+      - "off"
+      - --cache-type-k
+      - q8_0
+      - --cache-type-v
+      - q8_0
+      - --flash-attn
+      - "on"
+    networks:
+      llm-net:
+        ipv4_address: 192.168.1.200
+
+networks:
+  llm-net:
+    name: llm-net
+    driver: macvlan
+    driver_opts:
+      parent: eth0
+    ipam:
+      config:
+        - subnet: 192.168.1.0/24
+          gateway: 192.168.1.1
