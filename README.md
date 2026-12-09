@@ -1,6 +1,6 @@
 # Collette
 
-Configuration du modèle local utilisé par Timon sur le ZimaCube.
+Configuration du modèle local utilisé par Timon sur le ZimaCube. Le topo complet est dans [docs/configuration.md](docs/configuration.md).
 
 ## Adresse
 
