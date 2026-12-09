@@ -32,7 +32,7 @@ services:
       - --n-gpu-layers
       - "99"
       - --n-cpu-moe
-      - "24"
+      - "12"
       - --fit
       - "off"
       - --cache-type-k

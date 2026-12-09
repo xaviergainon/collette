@@ -24,7 +24,9 @@ Le service est le conteneur `llama-vulkan` (`ghcr.io/ggml-org/llama.cpp:server-v
 
 Qwen3-30B-A3B-Instruct-2507 en Q4_K_M. C’est un mélange d’experts : environ 30 milliards de paramètres au total, environ 3 milliards calculés par token.
 
-`--n-cpu-moe 24` laisse les experts des 24 premières couches en RAM et met le reste, dont l’attention, sur la 6800 XT. Le contexte est de 32 768 tokens, parce que Timon envoie environ 18 000 tokens de consigne même pour une question courte.
+`--n-cpu-moe 12` laisse les experts des 12 premières couches en RAM et met le reste, dont l’attention, sur la 6800 XT. La VRAM est alors autour de 15 Go sur 16. Le contexte est de 32 768 tokens, parce que Timon envoie environ 18 000 tokens de consigne même pour une question courte.
+
+Mesure locale, après le premier appel : environ 60 tokens/s en génération et 160 tokens/s en lecture du prompt sur une question courte. Le premier appel après un redémarrage est plus lent, le temps de charger les experts.
 
 Le 32B dense précédent saturait le CPU (environ 3 tokens/s) parce que chaque token lisait des couches entières qui ne tenaient pas en VRAM. Ici seuls les experts actifs sont lus.
 
