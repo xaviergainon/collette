@@ -1,6 +1,8 @@
 services:
   llama:
-    image: ghcr.io/ggml-org/llama.cpp:server-vulkan
+    # Image figée sur le build testé (llama.cpp build 13043, support Qwen4).
+    # Pour mettre à jour : changer le digest, relancer, refaire les mesures.
+    image: ghcr.io/ggml-org/llama.cpp:server-vulkan@sha256:03f40a5a8ad74c8e6e477db85b7a8688ec8a1d53e3a188fb7751dc0366554e13
     container_name: llama-vulkan
     restart: unless-stopped
     devices:
@@ -14,7 +16,7 @@ services:
       - /DATA/llm/models:/models:ro
     command:
       - --model
-      - /models/Qwen3-30B-A3B-Instruct-2507-Q4_K_M.gguf
+      - /models/qwen4/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf
       - --alias
       - local
       - --host
@@ -22,7 +24,7 @@ services:
       - --port
       - "8080"
       - --ctx-size
-      - "32768"
+      - "131072"
       - --parallel
       - "1"
       - --threads
@@ -31,16 +33,43 @@ services:
       - "16"
       - --n-gpu-layers
       - "99"
+      # 25 couches d'experts en RAM : laisse ~1,2 Go de VRAM libre avec la MTP.
+      # En dessous de 21 (sans MTP) ou 25 (avec), la VRAM déborde et tout ralentit.
       - --n-cpu-moe
-      - "12"
+      - "25"
       - --fit
       - "off"
+      # Table n-gram (engram, 11,5 Go) en RAM : simple lecture, ne coûte rien au GPU.
+      - --override-tensor
+      - per_layer_token_embd=CPU
+      - --lazy-mode
+      - "on"
+      - --batch-size
+      - "2048"
+      - --ubatch-size
+      - "2048"
       - --cache-type-k
       - q8_0
       - --cache-type-v
       - q8_0
       - --flash-attn
       - "on"
+      # Prédiction multi-tokens intégrée au GGUF : ~35 -> ~48 tokens/s.
+      - --spec-type
+      - draft-mtp
+      - --spec-draft-n-max
+      - "2"
+      - --spec-draft-n-ubatch
+      - "512"
+      # Échantillonnage recommandé pour le mode réflexion (code, agent).
+      - --temp
+      - "1.0"
+      - --top-p
+      - "0.95"
+      - --top-k
+      - "20"
+      - --min-p
+      - "0.0"
     networks:
       llm-net:
         ipv4_address: 192.168.1.200
